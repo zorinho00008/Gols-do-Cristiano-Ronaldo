@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Contador de Gols: Cristiano Ronaldo</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--text:#f2f2f2;--muted:#9aa0aa;--accent:#e4b93a;--line:#2a2e37}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){--bg:#f5f6f8;--card:#ffffff;--text:#14161a;--muted:#5f6670;--accent:#b8860b;--line:#e2e5ea}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);}
+main{max-width:720px;margin:0 auto;padding:24px 0 40px}
+h1{font-size:1.1rem;font-weight:600;color:var(--muted);margin:0 0 16px;text-align:center}
+.hero{text-align:center;padding:28px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.big{font-size:clamp(3rem,12vw,5rem);font-weight:800;color:var(--accent);line-height:1}
+.big small{font-size:.4em;color:var(--muted);font-weight:600}
+.faltam{margin-top:10px;font-size:1.1rem}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin:18px auto 0;max-width:480px}
+.bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.pct{margin-top:8px;color:var(--muted);font-size:.9rem}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.tipo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center}
+.tipo b{display:block;font-size:1.8rem}
+.tipo span{color:var(--muted);font-size:.85rem}
+.proximo .tipo b{font-size:1.1rem}
+h2{font-size:1rem;margin:28px 0 10px}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.lista .info{min-width:0}
+.lista .adv{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista .meta{color:var(--muted);font-size:.85rem;margin-top:2px}
+.badge{font-size:.75rem;padding:4px 8px;border-radius:999px;background:var(--line);white-space:nowrap}
+.vazio{color:var(--muted);text-align:center;padding:24px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
+@media (max-width:480px){.tipos{grid-template-columns:1fr 1fr 1fr}.tipo b{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Contador de Gols · Cristiano Ronaldo</h1>
+
+  <section class="hero">
+    <div class="big" id="total">--</div>
+    <div class="faltam" id="faltam"></div>
+    <div class="bar"><span id="barra" style="width:0%"></span></div>
+    <div class="pct" id="pct"></div>
+    <div class="pct" id="origem"></div>
+  </section>
+
+  <section class="tipos">
+    <div class="tipo"><b id="n-jogada">0</b><span>De jogada</span></div>
+    <div class="tipo"><b id="n-falta">0</b><span>De falta</span></div>
+    <div class="tipo"><b id="n-penalti">0</b><span>De pênalti</span></div>
+  </section>
+
+  <section class="proximo">
+    <h2>Próximo jogo do Al-Nassr</h2>
+    <div class="tipo"><b>Al-Gharafa x Al-Nassr</b><span>Terça, 08/12 · 13:00</span></div>
+  </section>
+
+  <h2>Gols por clube</h2>
+  <ul class="lista" id="clubes"></ul>
+
+  <footer id="rodape"></footer>
+</main>
+
+<script>
+/* ==========================================================
+   ÁREA DO ADMIN: só edite este bloco.
+   - META.total: total de gols na carreira
+   - META.atualizado: data da última atualização (texto livre)
+   - GOLS: um objeto por gol. tipo: "jogada", "falta" ou "penalti"
+   ========================================================== */
+const META = {
+  total: 988,
+  meta: 1000,
+  atualizado: "04/12/2026",
+  clubes: 842,
+  selecao: 146,
+  porClube: [
+    { nome: "Real Madrid", gols: 450 },
+    { nome: "Manchester United", gols: 145 },
+    { nome: "Al-Nassr", gols: 141 },
+    { nome: "Juventus", gols: 101 },
+    { nome: "Sporting CP", gols: 5 },
+    { nome: "Portugal (seleção)", gols: 146 }
+  ],
+  tipos: { jogada: 737, falta: 66, penalti: 185 },
+  fonte: "Contagem de serviços estatísticos (pode variar entre fontes)"
+};
+
+const GOLS = [
+  { data: "2026-12-04", time: "Al-Nassr", adversario: "Al-Qadsiah", competicao: "Saudi Pro League", tipo: "jogada" }, // gol 988, de cabeça, após escanteio de João Félix
+];
+/* ========================================================== */
+
+function formataData(iso){
+  const [a,m,d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+
+function render(){
+  const total = META.total;
+  const faltam = Math.max(META.meta - total, 0);
+  const pct = Math.min((total / META.meta) * 100, 100);
+
+  document.getElementById("total").innerHTML = `${total}<small> / ${META.meta}</small>`;
+  document.getElementById("faltam").textContent =
+    faltam > 0 ? `Faltam ${faltam} gols para ${META.meta}` : `Meta de ${META.meta} atingida!`;
+  document.getElementById("barra").style.width = pct.toFixed(1) + "%";
+  document.getElementById("pct").textContent = pct.toFixed(1) + "% da meta";
+
+  document.getElementById("n-jogada").textContent = META.tipos.jogada;
+  document.getElementById("n-falta").textContent = META.tipos.falta;
+  document.getElementById("n-penalti").textContent = META.tipos.penalti;
+  document.getElementById("origem").textContent = `Clubes: ${META.clubes} · Seleção: ${META.selecao}`;
+
+  const rotulo = {jogada:"De jogada", falta:"De falta", penalti:"De pênalti"};
+  const lista = document.getElementById("clubes");
+  lista.innerHTML = "";
+  META.porClube.forEach(c => {
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="info"><div class="adv">${c.nome}</div></div><span class="badge">${c.gols} gols</span>`;
+    lista.appendChild(li);
+  });
+  document.getElementById("rodape").textContent =
+    `Atualizado em ${META.atualizado} · ${META.fonte}`;
+}
+
+render();
+</script>
+</body>
+</html>
