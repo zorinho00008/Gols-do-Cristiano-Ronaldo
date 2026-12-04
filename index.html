@@ -15,6 +15,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,
 body{padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);}
 main{max-width:720px;margin:0 auto;padding:24px 0 40px}
 h1{font-size:1.1rem;font-weight:600;color:var(--muted);margin:0 0 16px;text-align:center}
+h2{font-size:1rem;margin:28px 0 10px}
 .hero{text-align:center;padding:28px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 .big{font-size:clamp(3rem,12vw,5rem);font-weight:800;color:var(--accent);line-height:1}
 .big small{font-size:.4em;color:var(--muted);font-weight:600}
@@ -27,14 +28,14 @@ h1{font-size:1.1rem;font-weight:600;color:var(--muted);margin:0 0 16px;text-alig
 .tipo b{display:block;font-size:1.8rem}
 .tipo span{color:var(--muted);font-size:.85rem}
 .proximo .tipo b{font-size:1.1rem}
-h2{font-size:1rem;margin:28px 0 10px}
+.jogo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.jogo .escudo{width:48px;height:48px}
 .lista{list-style:none;padding:0;margin:0}
 .lista li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.lista .info{min-width:0}
+.lista .info{display:flex;align-items:center;gap:10px;min-width:0}
 .lista .adv{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lista .meta{color:var(--muted);font-size:.85rem;margin-top:2px}
+.escudo{width:32px;height:32px;object-fit:contain;flex-shrink:0}
 .badge{font-size:.75rem;padding:4px 8px;border-radius:999px;background:var(--line);white-space:nowrap}
-.vazio{color:var(--muted);text-align:center;padding:24px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
 footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
 @media (max-width:480px){.tipos{grid-template-columns:1fr 1fr 1fr}.tipo b{font-size:1.4rem}}
 </style>
@@ -58,8 +59,15 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
   </section>
 
   <section class="proximo">
-    <h2>Próximo jogo do Al-Nassr</h2>
-    <div class="tipo"><b>Al-Gharafa x Al-Nassr</b><span>Terça, 08/12 · 13:00</span></div>
+    <h2>Próximo jogo do Cristiano Ronaldo</h2>
+    <div class="tipo">
+      <div class="jogo">
+        <img class="escudo" src="[Time X aqui]" alt="Time X">
+        <b>Al-Nassr x Al-Gharafa</b>
+        <img class="escudo" src="[Time Y aqui]" alt="Time Y">
+      </div>
+      <span>Terça, 08/12 · 13:00</span>
+    </div>
   </section>
 
   <h2>Gols por clube</h2>
@@ -72,8 +80,8 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
 /* ==========================================================
    ÁREA DO ADMIN: só edite este bloco.
    - META.total: total de gols na carreira
-   - META.atualizado: data da última atualização (texto livre)
-   - GOLS: um objeto por gol. tipo: "jogada", "falta" ou "penalti"
+   - META.atualizado: data da última atualização
+   - META.porClube: nome, gols e o escudo (logo) de cada clube
    ========================================================== */
 const META = {
   total: 988,
@@ -81,27 +89,18 @@ const META = {
   atualizado: "04/12/2026",
   clubes: 842,
   selecao: 146,
-  porClube: [
-    { nome: "Real Madrid", gols: 450 },
-    { nome: "Manchester United", gols: 145 },
-    { nome: "Al-Nassr", gols: 141 },
-    { nome: "Juventus", gols: 101 },
-    { nome: "Sporting CP", gols: 5 },
-    { nome: "Portugal (seleção)", gols: 146 }
-  ],
   tipos: { jogada: 737, falta: 66, penalti: 185 },
+  porClube: [
+    { nome: "Real Madrid", gols: 450, logo: "[Imagem do club Real Madrid aqui]" },
+    { nome: "Manchester United", gols: 145, logo: "[Imagem do club Manchester United aqui]" },
+    { nome: "Al-Nassr", gols: 141, logo: "[Imagem do club Al-Nassr aqui]" },
+    { nome: "Juventus", gols: 101, logo: "[Imagem do club Juventus aqui]" },
+    { nome: "Sporting CP", gols: 5, logo: "[Imagem do club Sporting CP aqui]" },
+    { nome: "Portugal (seleção)", gols: 146, logo: "[Imagem do club Portugal aqui]" }
+  ],
   fonte: "Contagem de serviços estatísticos (pode variar entre fontes)"
 };
-
-const GOLS = [
-  { data: "2026-12-04", time: "Al-Nassr", adversario: "Al-Qadsiah", competicao: "Saudi Pro League", tipo: "jogada" }, // gol 988, de cabeça, após escanteio de João Félix
-];
 /* ========================================================== */
-
-function formataData(iso){
-  const [a,m,d] = iso.split("-");
-  return `${d}/${m}/${a}`;
-}
 
 function render(){
   const total = META.total;
@@ -113,20 +112,20 @@ function render(){
     faltam > 0 ? `Faltam ${faltam} gols para ${META.meta}` : `Meta de ${META.meta} atingida!`;
   document.getElementById("barra").style.width = pct.toFixed(1) + "%";
   document.getElementById("pct").textContent = pct.toFixed(1) + "% da meta";
+  document.getElementById("origem").textContent = `Clubes: ${META.clubes} · Seleção: ${META.selecao}`;
 
   document.getElementById("n-jogada").textContent = META.tipos.jogada;
   document.getElementById("n-falta").textContent = META.tipos.falta;
   document.getElementById("n-penalti").textContent = META.tipos.penalti;
-  document.getElementById("origem").textContent = `Clubes: ${META.clubes} · Seleção: ${META.selecao}`;
 
-  const rotulo = {jogada:"De jogada", falta:"De falta", penalti:"De pênalti"};
   const lista = document.getElementById("clubes");
   lista.innerHTML = "";
   META.porClube.forEach(c => {
     const li = document.createElement("li");
-    li.innerHTML = `<div class="info"><div class="adv">${c.nome}</div></div><span class="badge">${c.gols} gols</span>`;
+    li.innerHTML = `<div class="info"><img class="escudo" src="${c.logo}" alt="${c.nome}"><span class="adv">${c.nome}</span></div><span class="badge">${c.gols} gols</span>`;
     lista.appendChild(li);
   });
+
   document.getElementById("rodape").textContent =
     `Atualizado em ${META.atualizado} · ${META.fonte}`;
 }
