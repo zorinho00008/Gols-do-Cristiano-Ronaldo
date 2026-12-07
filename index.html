@@ -40,6 +40,7 @@ h2{font-size:1rem;margin:28px 0 10px}
 .placar{font-size:2rem;font-weight:800;min-width:90px}
 .ao-vivo{display:inline-block;background:var(--live);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
 .horario{color:var(--muted);font-size:.9rem;margin-top:10px}
+.encerrado{display:inline-block;background:#6b7280;color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
 .lista{list-style:none;padding:0;margin:0}
 .lista li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .lista .info{display:flex;align-items:center;gap:10px;min-width:0}
@@ -81,14 +82,15 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
 /* ==========================================================
    ÁREA DO ADMIN: só edite este bloco.
 
-   AO_VIVO: true = ligado (mostra AO VIVO e o placar)
-            false = desligado (mostra só o horário)
+   STATUS: "proximo"   = mostra o horário do jogo
+           "ao_vivo"   = mostra AO VIVO e o placar (vermelho)
+           "encerrado" = mostra ENCERRADO e o placar final (cinza)
 
    JOGO: casa é quem joga em casa, fora é quem joga fora.
    PLACAR: atualize manualmente quando sair gol.
    META: total, metas e clubes.
    ========================================================== */
-const AO_VIVO = false;
+const STATUS = "proximo"; // "proximo", "ao_vivo" ou "encerrado"
 
 const JOGO = {
   casa:  { nome: "Al-Gharafa", logo: "gharafa.png" },
@@ -124,9 +126,14 @@ const META = {
 /* ========================================================== */
 
 function renderJogo(){
-  const centro = AO_VIVO
-    ? `<span class="ao-vivo">AO VIVO</span><div class="placar">${PLACAR.casa} - ${PLACAR.fora}</div>`
-    : `<b class="vs">${JOGO.casa.nome} x ${JOGO.fora.nome}</b><div class="horario">${JOGO.horario}</div>`;
+  let centro;
+  if (STATUS === "ao_vivo"){
+    centro = `<span class="ao-vivo">AO VIVO</span><div class="placar">${PLACAR.casa} - ${PLACAR.fora}</div>`;
+  } else if (STATUS === "encerrado"){
+    centro = `<span class="encerrado">ENCERRADO</span><div class="placar">${PLACAR.casa} - ${PLACAR.fora}</div>`;
+  } else {
+    centro = `<b class="vs">${JOGO.casa.nome} x ${JOGO.fora.nome}</b><div class="horario">${JOGO.horario}</div>`;
+  }
   document.getElementById("jogo").innerHTML = `
     <div class="comp">${COMPETICAO.nome}<br><span>${COMPETICAO.fase} · ${COMPETICAO.grupo}</span></div>
     <div class="jogo">
