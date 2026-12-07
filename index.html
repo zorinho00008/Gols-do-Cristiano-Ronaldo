@@ -31,6 +31,11 @@ h2{font-size:1rem;margin:28px 0 10px}
 .jogo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .jogo .time{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:90px}
 .jogo .time b{font-size:.95rem}
+.comp{color:var(--muted);font-size:.85rem;margin-bottom:14px;line-height:1.5}
+.comp span{font-size:.8rem}
+.jogo{gap:12px}
+.centro{min-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vs{font-size:1rem}
 .escudo{width:48px;height:48px;object-fit:contain}
 .placar{font-size:2rem;font-weight:800;min-width:90px}
 .ao-vivo{display:inline-block;background:var(--live);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
@@ -91,6 +96,12 @@ const JOGO = {
   horario: "Amanhã · 13:00"
 };
 
+const COMPETICAO = {
+  nome: "Liga dos Campeões da AFC",
+  fase: "Fase de grupos",
+  grupo: "Grupo B"
+};
+
 const PLACAR = { casa: 0, fora: 0 };
 
 const META = {
@@ -115,14 +126,14 @@ const META = {
 function renderJogo(){
   const centro = AO_VIVO
     ? `<span class="ao-vivo">AO VIVO</span><div class="placar">${PLACAR.casa} - ${PLACAR.fora}</div>`
-    : `<div class="horario">${JOGO.horario}</div>`;
+    : `<b class="vs">${JOGO.casa.nome} x ${JOGO.fora.nome}</b><div class="horario">${JOGO.horario}</div>`;
   document.getElementById("jogo").innerHTML = `
+    <div class="comp">${COMPETICAO.nome}<br><span>${COMPETICAO.fase} · ${COMPETICAO.grupo}</span></div>
     <div class="jogo">
-      <div class="time"><img class="escudo" src="${JOGO.casa.logo}" alt="${JOGO.casa.nome}"><b>${JOGO.casa.nome}</b></div>
-      <div>${AO_VIVO ? centro : ""}</div>
-      <div class="time"><img class="escudo" src="${JOGO.fora.logo}" alt="${JOGO.fora.nome}"><b>${JOGO.fora.nome}</b></div>
-    </div>
-    ${AO_VIVO ? "" : centro}`;
+      <img class="escudo" src="${JOGO.casa.logo}" alt="${JOGO.casa.nome}">
+      <div class="centro">${centro}</div>
+      <img class="escudo" src="${JOGO.fora.logo}" alt="${JOGO.fora.nome}">
+    </div>`;
 }
 
 function render(){
