@@ -6,9 +6,9 @@
 <meta name="color-scheme" content="dark light">
 <title>Contador de Gols: Cristiano Ronaldo</title>
 <style>
-:root{--bg:#0f1115;--card:#1a1d24;--text:#f2f2f2;--muted:#9aa0aa;--accent:#e4b93a;--line:#2a2e37}
+:root{--bg:#0f1115;--card:#1a1d24;--text:#f2f2f2;--muted:#9aa0aa;--accent:#e4b93a;--line:#2a2e37;--live:#e53935}
 @media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){--bg:#f5f6f8;--card:#ffffff;--text:#14161a;--muted:#5f6670;--accent:#b8860b;--line:#e2e5ea}
+  :root:not([data-theme="dark"]){--bg:#f5f6f8;--card:#ffffff;--text:#14161a;--muted:#5f6670;--accent:#b8860b;--line:#e2e5ea;--live:#d32f2f}
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -27,14 +27,19 @@ h2{font-size:1rem;margin:28px 0 10px}
 .tipo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 8px;text-align:center}
 .tipo b{display:block;font-size:1.8rem}
 .tipo span{color:var(--muted);font-size:.85rem}
-.proximo .tipo b{font-size:1.1rem}
+.jogo-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 12px;text-align:center}
 .jogo{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
-.jogo .escudo{width:48px;height:48px}
+.jogo .time{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:90px}
+.jogo .time b{font-size:.95rem}
+.escudo{width:48px;height:48px;object-fit:contain}
+.placar{font-size:2rem;font-weight:800;min-width:90px}
+.ao-vivo{display:inline-block;background:var(--live);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
+.horario{color:var(--muted);font-size:.9rem;margin-top:10px}
 .lista{list-style:none;padding:0;margin:0}
 .lista li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .lista .info{display:flex;align-items:center;gap:10px;min-width:0}
 .lista .adv{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.escudo{width:32px;height:32px;object-fit:contain;flex-shrink:0}
+.lista .escudo{width:32px;height:32px;flex-shrink:0}
 .badge{font-size:.75rem;padding:4px 8px;border-radius:999px;background:var(--line);white-space:nowrap}
 footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
 @media (max-width:480px){.tipos{grid-template-columns:1fr 1fr 1fr}.tipo b{font-size:1.4rem}}
@@ -58,17 +63,8 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
     <div class="tipo"><b id="n-penalti">0</b><span>De pênalti</span></div>
   </section>
 
-  <section class="proximo">
-    <h2>Próximo jogo do Cristiano Ronaldo</h2>
-    <div class="tipo">
-      <div class="jogo">
-        <img class="escudo" src="gharafa.png" alt="Time X">
-        <b>Al-Gharafa x Al-Nassr</b>
-        <img class="escudo" src="alnassr.png" alt="Time Y">
-      </div>
-      <span>Amanhã · 13:00</span>
-    </div>
-  </section>
+  <h2>Próximo jogo do Cristiano Ronaldo</h2>
+  <div class="jogo-card" id="jogo"></div>
 
   <h2>Gols por clube</h2>
   <ul class="lista" id="clubes"></ul>
@@ -79,10 +75,24 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
 <script>
 /* ==========================================================
    ÁREA DO ADMIN: só edite este bloco.
-   - META.total: total de gols na carreira
-   - META.atualizado: data da última atualização
-   - META.porClube: nome, gols e o escudo (logo) de cada clube
+
+   AO_VIVO: true = ligado (mostra AO VIVO e o placar)
+            false = desligado (mostra só o horário)
+
+   JOGO: casa é quem joga em casa, fora é quem joga fora.
+   PLACAR: atualize manualmente quando sair gol.
+   META: total, metas e clubes.
    ========================================================== */
+const AO_VIVO = false;
+
+const JOGO = {
+  casa:  { nome: "Al-Gharafa", logo: "gharafa.png" },
+  fora:  { nome: "Al-Nassr",   logo: "alnassr.png" },
+  horario: "Terça, 08/12 · 13:00"
+};
+
+const PLACAR = { casa: 0, fora: 0 };
+
 const META = {
   total: 988,
   meta: 1000,
@@ -102,6 +112,19 @@ const META = {
 };
 /* ========================================================== */
 
+function renderJogo(){
+  const centro = AO_VIVO
+    ? `<span class="ao-vivo">AO VIVO</span><div class="placar">${PLACAR.casa} - ${PLACAR.fora}</div>`
+    : `<div class="horario">${JOGO.horario}</div>`;
+  document.getElementById("jogo").innerHTML = `
+    <div class="jogo">
+      <div class="time"><img class="escudo" src="${JOGO.casa.logo}" alt="${JOGO.casa.nome}"><b>${JOGO.casa.nome}</b></div>
+      <div>${AO_VIVO ? centro : ""}</div>
+      <div class="time"><img class="escudo" src="${JOGO.fora.logo}" alt="${JOGO.fora.nome}"><b>${JOGO.fora.nome}</b></div>
+    </div>
+    ${AO_VIVO ? "" : centro}`;
+}
+
 function render(){
   const total = META.total;
   const faltam = Math.max(META.meta - total, 0);
@@ -117,6 +140,8 @@ function render(){
   document.getElementById("n-jogada").textContent = META.tipos.jogada;
   document.getElementById("n-falta").textContent = META.tipos.falta;
   document.getElementById("n-penalti").textContent = META.tipos.penalti;
+
+  renderJogo();
 
   const lista = document.getElementById("clubes");
   lista.innerHTML = "";
