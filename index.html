@@ -90,7 +90,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
    PLACAR: atualize manualmente quando sair gol.
    META: total, metas e clubes.
    ========================================================== */
-const STATUS = "proximo"; // "proximo", "ao_vivo" ou "encerrado"
+const STATUS = "encerrado"; // "proximo", "ao_vivo" ou "encerrado"
 
 const JOGO = {
   casa:  { nome: "Al Feiha", logo: "AlFeiha.png" },
@@ -104,19 +104,19 @@ const COMPETICAO = {
   grupo: ""
 };
 
-const PLACAR = { casa: 0, fora: 0 };
+const PLACAR = { casa: 2, fora: 4 };
 
 const META = {
-  total: 989,
+  total: 991,
   meta: 1000,
-  atualizado: "04/12/2026",
-  clubes: 843,
+  atualizado: "16/12/2026",
+  clubes: 845,
   selecao: 146,
-  tipos: { jogada: 738, falta: 66, penalti: 185 },
+  tipos: { jogada: 740, falta: 66, penalti: 185 },
   porClube: [
     { nome: "Real Madrid", gols: 450, logo: "realmadrid.png" },
     { nome: "Manchester United", gols: 145, logo: "manchesterunited.png" },
-    { nome: "Al-Nassr", gols: 142, logo: "alnassr.png" },
+    { nome: "Al-Nassr", gols: 144, logo: "alnassr.png" },
     { nome: "Juventus", gols: 101, logo: "juventus.png" },
     { nome: "Sporting CP", gols: 5, logo: "sporting.png" },
     { nome: "Portugal (seleção)", gols: 146, logo: "portugal.png" }
